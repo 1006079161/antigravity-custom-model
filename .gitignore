@@ -1,0 +1,9 @@
+bin/
+obj/
+*.user
+agy_panel.json
+*.log
+.shot/
+gh_create.sh
+gh_who.sh
+body.json
