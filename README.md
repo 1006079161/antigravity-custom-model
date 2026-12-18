@@ -6,6 +6,20 @@
 
 ![面板截图](docs/panel.png)
 
+## English
+
+A small Windows tool that switches Google Antigravity between its built-in plan models and **your own OpenAI-compatible endpoint**.
+
+Antigravity does support routing inference to a gateway — a `gateway` block in `~/.gemini/config/config.json` — but there is no UI for it, and editing that file by hand has three traps:
+
+1. The language server rewrites the file when it exits, so edits made while the app is running are silently discarded. You have to wait for every process to die before writing.
+2. `gateway.url` must **not** end with `/v1`; Antigravity appends `/v1/chat/completions` itself.
+3. Models Antigravity doesn't recognise get a 200K context fallback and a 4096-token output cap unless you declare `maxOutputTokens`.
+
+This tool handles the ordering for you, and adds an endpoint self-check that runs three probes: list models, send a plain chat request, and send a request carrying `tools`. The last one matters most — Antigravity is an agent, so an endpoint that never returns `tool_calls` silently degrades it into a chat box where file edits and terminal runs stop working.
+
+Single-file `exe` (~180 KB), MIT licensed, settings stored next to the binary so you can move it anywhere.
+
 ## 为什么有这个东西
 
 Antigravity 官方给的"自定义"只有两档，都不够用：
@@ -77,6 +91,8 @@ dotnet publish -c Release -r win-x64 --self-contained false \
 ```
 
 需要 .NET SDK 6+，产物是单个 `AgyPanel.exe`。运行需要 .NET 6 Windows Desktop 运行时；想彻底免依赖就把 `--self-contained false` 换成 `--self-contained true`（体积会到 150 MB 左右）。
+
+推一个 `v*` 的 tag，GitHub Actions 会在 `windows-latest` 上跑上面这条命令，并把 exe 作为附件挂到该 tag 的 Release 上（见 `.github/workflows/build-release.yml`）。WPF 只能在 Windows 上构建，别改成 ubuntu runner。
 
 ## 已知限制
 

@@ -1,0 +1,47 @@
+name: build-and-release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # WPF 只能在 Windows 上构建，Linux runner 会缺 WindowsDesktop 目标包
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+
+      - name: Publish
+        run: >
+          dotnet publish -c Release -r win-x64 --self-contained false
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=none
+
+      - name: Attach to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          src=bin/Release/net6.0-windows/win-x64/publish/AgyPanel.exe
+          out="AgyPanel-${TAG}-win-x64.exe"
+          test -f "$src"
+          cp "$src" "$out"
+
+          notes="单文件 exe，约 180 KB。运行需要 .NET 6 Windows Desktop 运行时；想彻底免依赖就按 README 自行 publish 成 self-contained。"
+
+          gh release create "$TAG" "$out" \
+            --title "Antigravity 接口面板 ${TAG}" \
+            --notes "$notes" \
+            || gh release upload "$TAG" "$out" --clobber

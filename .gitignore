@@ -7,3 +7,9 @@ agy_panel.json
 gh_create.sh
 gh_who.sh
 body.json
+gh_release.sh
+gh_status.sh
+gh_wait.sh
+gh_fixup.sh
+gh_fixup2.sh
+gh_fixup3.sh
